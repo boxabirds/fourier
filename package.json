@@ -1,0 +1,13 @@
+{
+  "name": "fourier",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/dsp.test.js",
+    "serve": "uv run python -m http.server 8431 --bind 127.0.0.1",
+    "test:e2e": "node --test test/e2e.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

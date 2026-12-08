@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One second of sound, as sine waves</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>One second of sound, as sine waves</h1>
+      <p class="lede">
+        Record one second. The page finds the sine waves that add up to exactly
+        that second, then lets you take them away and put them back while you
+        listen.
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="capture-title">
+      <h2 id="capture-title"><span class="step">1</span> Capture a sound</h2>
+      <div class="row">
+        <button id="recordBtn" class="primary">● Record one second</button>
+        <span class="or">or use a demo:</span>
+        <button id="demoSquareBtn">Square wave</button>
+        <button id="demoChordBtn">Plucked chord</button>
+      </div>
+      <div id="stage" class="stage" hidden aria-live="assertive">
+        <div id="stageBig" class="stage-big"></div>
+        <div id="stageCaption" class="stage-caption"></div>
+        <div class="stage-track"><div id="stageBar" class="stage-bar"></div></div>
+      </div>
+      <p id="status" class="status" role="status">
+        Click, wait for the 3-2-1 countdown, then make your sound while the red bar fills. Try a sung vowel, a whistle, a clap, and the word “six”. They break down very differently.
+      </p>
+    </section>
+
+    <div id="workspace" hidden>
+      <section class="panel" aria-labelledby="wave-title">
+        <h2 id="wave-title"><span class="step">2</span> Listen and compare</h2>
+        <div class="row">
+          <button id="playOriginal" class="play">▶ Recording</button>
+          <button id="playRebuilt" class="play accent">▶ Rebuilt from sine waves</button>
+          <button id="playRemoved" class="play">▶ What you removed</button>
+          <label class="check"><input type="checkbox" id="loop"> Loop</label>
+        </div>
+        <p id="stats" class="stats" role="status"></p>
+
+        <canvas id="overview" class="overview" aria-label="The whole second. Drag to choose the part shown below."></canvas>
+        <canvas id="detail" class="detail" aria-label="Close-up of the recording and the rebuilt sound"></canvas>
+        <div class="row small">
+          <span class="key"><i class="swatch original"></i> recording</span>
+          <span class="key"><i class="swatch rebuilt"></i> rebuilt from the sine waves that are on</span>
+          <label class="grow">Close-up width
+            <input type="range" id="zoom" min="0" max="1000" value="500">
+            <output id="zoomLabel"></output>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="spectrum-title">
+        <h2 id="spectrum-title"><span class="step">3</span> Remove sine waves</h2>
+        <p class="hint">
+          Each vertical line is one sine wave: left is low pitch, right is high, taller is louder.
+          Each bar is that sine wave’s loudness for the <em>whole second</em>, so the bars do not
+          move. While a sound plays, the white line shows what is sounding at that instant, like a
+          graphic equaliser.
+          Drag across the chart to switch sine waves off. Hold Shift to do the opposite.
+        </p>
+        <canvas id="spectrum" class="spectrum" aria-label="Loudness of every sine wave, by frequency. Drag to erase or restore."></canvas>
+        <p id="hover" class="hover">&nbsp;</p>
+        <div class="row small">
+          <span class="key"><i class="swatch rebuilt"></i> one sine wave, its loudness over the whole second</span>
+          <span class="key"><i class="swatch live"></i> while playing: the 43 ms slice you are hearing now</span>
+        </div>
+
+        <div class="row">
+          <div class="segmented" role="group" aria-label="Drag action">
+            <button id="brushErase" aria-pressed="true">Drag erases</button>
+            <button id="brushRestore" aria-pressed="false">Drag restores</button>
+          </div>
+          <button id="allOn">All on</button>
+          <button id="allOff">All off</button>
+          <button id="invert">Invert</button>
+        </div>
+
+        <div class="row">
+          <label class="grow">Keep only the loudest (over the whole second)
+            <input type="range" id="loudest" min="0" max="1000" value="1000">
+            <output id="loudestLabel"></output>
+          </label>
+          <button id="buildUp" class="accent">Build it up from one sine wave</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="slices-title">
+        <h2 id="slices-title">The same sound in short slices</h2>
+        <p class="hint">
+          This is the rebuilt sound cut into 43 ms slices, each broken into sine waves on its own:
+          time runs left to right, pitch runs upward, brighter is louder. It is the graphic
+          equaliser, drawn for every moment at once. Remove sine waves above and watch what
+          changes here. The white marker is the play position.
+        </p>
+        <canvas id="slices" class="slices" aria-label="Loudness by pitch for each short slice of the rebuilt sound"></canvas>
+      </section>
+
+      <section class="panel" aria-labelledby="partials-title">
+        <h2 id="partials-title"><span class="step">4</span> The loudest sine waves, one at a time</h2>
+        <p class="hint">
+          Each row is a single sine wave from your recording, drawn over the same close-up as above.
+          “Solo” plays it alone, boosted so you can hear it.
+        </p>
+        <div id="partials" class="partials"></div>
+      </section>
+
+      <section class="panel notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">What is true here, and what is not</h2>
+        <ul>
+          <li>
+            <strong>It is exact.</strong> With every sine wave on, the rebuilt sound is the
+            recording, sample for sample. <span id="countNote"></span>
+          </li>
+          <li>
+            <strong>Each sine wave lasts the whole second</strong> at one fixed loudness. A clap
+            that lasts 20 ms is still made of thousands of full-length sine waves that cancel each
+            other everywhere except during the clap. Erase a few and the cancellation fails: you
+            hear ringing before the clap. That is the idea working, not a bug.
+          </li>
+          <li>
+            <strong>Pitched sounds need few, noisy sounds need many.</strong> A whistle survives
+            on a handful of sine waves. An “s” or a clap needs thousands. Use “Keep only the
+            loudest” to find where each sound falls apart.
+          </li>
+          <li>
+            <strong>Each sine wave has a phase</strong> as well as a pitch and loudness: where in
+            its cycle it starts. The chart shows loudness only. The rebuild uses all three.
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
